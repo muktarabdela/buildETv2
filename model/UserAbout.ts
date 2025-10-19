@@ -11,7 +11,7 @@ export enum WorkType {
     CONTRACT = 'contract'
 }
 
-export interface UserAbout {
+export interface UserAboutModel {
     profile_id: string; // uuid
     about_me?: string; // text
     experience_summary?: string; // text

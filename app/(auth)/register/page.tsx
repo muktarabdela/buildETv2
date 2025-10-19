@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from "next/image";
 // import { supabase } from '@/lib/supabase'; // Commented out
 import { Eye, EyeOff, Github } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
 
 export default function RegisterPage() {
     const router = useRouter();
@@ -43,15 +44,54 @@ export default function RegisterPage() {
             setLoading(false);
         }
     }
+    */
+
 
     const handleGoogleLogin = async () => {
-        // ... (supabase logic)
-    };
+        try {
+            setLoading(true);
+            setError('');
+            const { error } = await supabase.auth.signInWithOAuth({
+                provider: "google",
+                options: {
+                    redirectTo: `${window.location.origin}/auth/callback`,
+                },
+            });
+
+            if (error) throw error;
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                setError(error.message);
+            } else {
+                setError('An error occurred during Google login');
+            }
+        } finally {
+            setLoading(false);
+        }
+    }
 
     const handleGitHubLogin = async () => {
-        // ... (supabase logic)
-    };
-    */
+        try {
+            setLoading(true);
+            setError('');
+            const { error } = await supabase.auth.signInWithOAuth({
+                provider: "github",
+                options: {
+                    redirectTo: `${window.location.origin}/auth/callback`,
+                },
+            });
+
+            if (error) throw error;
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                setError(error.message);
+            } else {
+                setError('An error occurred during GitHub login');
+            }
+        } finally {
+            setLoading(false);
+        }
+    }
 
     // Dummy handlers for UI development
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -71,8 +111,6 @@ export default function RegisterPage() {
             setLoading(false);
         }, 1000);
     };
-    const handleGoogleLogin = () => console.log("Google login clicked");
-    const handleGitHubLogin = () => console.log("GitHub login clicked");
 
     return (
         <div className="min-h-screen flex items-center justify-center px-4 bg-background">
@@ -176,7 +214,7 @@ export default function RegisterPage() {
                         <Button
                             type="button"
                             variant="outline"
-                            className="w-full font-medium transition-all"
+                            className="w-full font-medium transition-all cursor-pointer"
                             onClick={handleGoogleLogin}
                             disabled={loading}
                         >
@@ -195,7 +233,7 @@ export default function RegisterPage() {
                         <Button
                             type="button"
                             variant="outline"
-                            className="w-full font-medium transition-all"
+                            className="w-full font-medium transition-all cursor-pointer"
                             onClick={handleGitHubLogin}
                             disabled={loading}
                         >

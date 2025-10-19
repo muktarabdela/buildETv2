@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 // import { supabase } from "@/lib/supabase"; // Commented out
 import { Eye, EyeOff } from "lucide-react";
+import { supabase } from "@/lib/supabase";
 
 export default function LoginPage() {
     const router = useRouter();
@@ -86,9 +87,54 @@ export default function LoginPage() {
         }, 1000);
     };
 
-    const handleGitHubLogin = () => console.log("GitHub login clicked");
-    const handleGoogleLogin = () => console.log("Google login clicked");
+    const handleGitHubLogin = async () => {
+        try {
+            setLoading(true)
+            setError("")
 
+            const { data, error } = await supabase.auth.signInWithOAuth({
+                provider: "github",
+                options: {
+                    redirectTo: `${window.location.origin}/auth/callback`,
+                },
+            })
+            // console.log("GitHub login response:", data)
+
+            if (error) {
+                console.error("GitHub login error:", error)
+                throw error
+            }
+        } catch (error: any) {
+            console.error("GitHub login error:", error)
+            setError(error.message || "An error occurred during GitHub login")
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const handleGoogleLogin = async () => {
+        try {
+            // setIsLoading(true)
+            setError("")
+
+            const { data, error } = await supabase.auth.signInWithOAuth({
+                provider: "google",
+                options: {
+                    redirectTo: `${window.location.origin}/auth/callback`,
+                },
+            })
+
+            if (error) {
+                console.error("Google login error:", error)
+                throw error
+            }
+        } catch (error: any) {
+            console.error("Google login error:", error)
+            setError(error.message || "An error occurred during Google login")
+        } finally {
+            // setIsLoading(false)
+        }
+    }
     return (
         <div className="min-h-screen flex items-center justify-center px-4 bg-background">
             <Card className="w-full max-w-md bg-card border-border shadow-lg">
@@ -163,7 +209,7 @@ export default function LoginPage() {
                         <Button
                             type="button"
                             variant="outline"
-                            className="w-full font-medium transition-all"
+                            className="w-full font-medium transition-all cursor-pointer"
                             onClick={handleGoogleLogin}
                             disabled={loading}
                         >
@@ -180,7 +226,7 @@ export default function LoginPage() {
                         <Button
                             type="button"
                             variant="outline"
-                            className="w-full font-medium transition-all"
+                            className="w-full font-medium transition-all cursor-pointer"
                             onClick={handleGitHubLogin}
                             disabled={loading}
                         >

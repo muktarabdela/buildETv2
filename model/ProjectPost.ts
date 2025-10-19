@@ -1,4 +1,4 @@
-export interface ProjectPost {
+export interface ProjectPostModel {
     id: string; // uuid
     project_id: string; // uuid
     title: string; // text

@@ -9,7 +9,7 @@ export enum DeveloperStatus {
     NOT_LOOKING = 'not_looking'
 }
 
-export interface Profile {
+export interface ProfileModel {
     id: string; // uuid
     name?: string; // text
     bio?: string; // text

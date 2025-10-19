@@ -5,7 +5,8 @@ import "./globals.css";
 import { ThemeProvider } from "@/hooks/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { DataProvider } from "@/context/dataContext";
-import { AuthProvider } from "@/context/authContext";
+import { ProfileCompletionGuard } from "@/components/ProfileCompletionGuard";
+import { AuthProvider } from "@/hooks/AuthProvider";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -34,9 +35,11 @@ export default function RootLayout({
             >
                 <AuthProvider>
                     <ThemeProvider>
-                        <DataProvider>
-                            {children}
-                        </DataProvider>
+                        <ProfileCompletionGuard>
+                            <DataProvider>
+                                {children}
+                            </DataProvider>
+                        </ProfileCompletionGuard>
                         <Toaster />
                     </ThemeProvider>
                 </AuthProvider>

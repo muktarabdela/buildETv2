@@ -1,4 +1,4 @@
-export interface CommentVote {
+export interface CommentVoteModel {
     id: string; // uuid
     user_id?: string; // uuid
     comment_id?: string; // uuid

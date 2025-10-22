@@ -1,16 +1,22 @@
+"use client";
 // app/page.tsx
 import { Header } from "@/components/Header";
 import Hero from "@/components/Hero";
 import Stats from "@/components/Stats";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/AuthProvider";
 import { TrendingUp } from "lucide-react"; // Assuming you might use this icon
 
 export default function Home() {
+    const { profile, session, signOut } = useAuth();
+    console.log("profile", profile)
+    console.log("session", session)
     return (
         <>
-            <Header />
             <main>
-                <Hero />
+                {!session && (
+                    <Hero />
+                )}
                 <Stats />
                 {/* Main Content */}
                 <section className="py-16">

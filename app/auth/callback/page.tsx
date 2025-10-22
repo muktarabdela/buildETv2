@@ -4,34 +4,35 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import axios from "axios"
 import { useAuth } from "@/hooks/AuthProvider"
+import { profileService } from "@/lib/services/profile.service"
 
 export default function AuthCallback() {
     const router = useRouter()
     const { session, isLoading } = useAuth()
     const [error, setError] = useState("")
     // console.log("AuthCallback user:", user)
-    // useEffect(() => {
-    //     const handleProfileInsertion = async () => {
-    //         try {
-    //             if (authState.session) {
-    //                 const response = await axios.post('/api/auth/callback', authState.session);
+    useEffect(() => {
+        const handleProfileInsertion = async () => {
+            try {
+                if (session) {
+                    const response = await profileService.upsertOnLogin(session.user)
+                    console.log("response", response)
+                    if (response) {
+                        setError(response || "Profile creation failed");
+                        return;
+                    }
 
-    //                 if (response.status !== 200) {
-    //                     setError(response.data.error || "Profile creation failed");
-    //                     return;
-    //                 }
+                    // Refresh page after successful profile insertion
+                    router.push("/");
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                setError("An unexpected error occurred");
+            }
+        }
 
-    //                 // Refresh page after successful profile insertion
-    //                 router.push("/");
-    //             }
-    //         } catch (error) {
-    //             console.error("Error:", error);
-    //             setError("An unexpected error occurred");
-    //         }
-    //     }
-
-    //     handleProfileInsertion();
-    // }, [router, authState.session])
+        handleProfileInsertion();
+    }, [router, session])
 
     if (error) {
         return <div>Error: {error}</div>

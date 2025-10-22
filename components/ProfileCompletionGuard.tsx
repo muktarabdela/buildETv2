@@ -1,19 +1,19 @@
 // components/ProfileCompletionGuard.tsx
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useAuth } from "@/hooks/AuthProvider";
-// import WelcomeDialog from "./WelcomeDialog"; // Your existing dialog
 import { usePathname, useRouter } from "next/navigation";
-// import FullPageLoader from "./FullPageLoader"; // A simple loading component (implementation below)
+import WelcomeDialog from "./WelcomeDialog";
 
 export function ProfileCompletionGuard({ children }: { children: React.ReactNode }) {
     const { session, profile, isLoading } = useAuth();
     const router = useRouter();
     const pathname = usePathname();
+    const [isDialogVisible, setIsDialogVisible] = useState(true);
 
     // The page where the user completes their profile
-    const completionPath = '/complete-profile';
+    const completionPath = `/${profile?.username}/complete`;
 
     // 1. Show a loader while the initial session and profile are being fetched.
     // if (isLoading) {
@@ -23,7 +23,7 @@ export function ProfileCompletionGuard({ children }: { children: React.ReactNode
     // 2. If the user is logged in but their profile is incomplete...
     if (session && (!profile || !profile.is_profile_complete)) {
         // and they are not already on the completion page...
-        if (pathname !== completionPath) {
+        if (pathname !== completionPath && pathname !== '/auth/callback' && isDialogVisible) {
             // You can either redirect them or show a modal. A modal is less disruptive.
             // For a strict requirement, a redirect is better:
             // router.replace(completionPath);
@@ -33,11 +33,12 @@ export function ProfileCompletionGuard({ children }: { children: React.ReactNode
             return (
                 <>
                     {children}
-                    {/* <WelcomeDialog
+                    <WelcomeDialog
                         user={session.user}
-                        onClose={() => console.log("Dialog closed")}
+                        // MODIFICATION: Set visibility to false when closed
+                        onClose={() => setIsDialogVisible(false)}
                         onCompleteRedirect={() => router.push(completionPath)}
-                    /> */}
+                    />
                 </>
             );
         }

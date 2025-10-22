@@ -1,10 +1,12 @@
 "use client";
 
+import { profileService } from '@/lib/services/profile.service';
+import { ProfileModel } from '@/model/Profile';
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 
 
 type DataContextType = {
-    // derses: DersModel[];
+    users: ProfileModel[];
     loading: boolean;
     error: string | null;
     refreshData: () => Promise<void>;
@@ -13,7 +15,7 @@ type DataContextType = {
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
 export function DataProvider({ children }: { children: ReactNode }) {
-    // const [users, setUsers] = useState<UserModel[]>([]);
+    const [users, setUsers] = useState<ProfileModel[]>([]);
 
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
@@ -24,13 +26,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
             setError(null);
 
             // Fetch all data in parallel
-            const [] = await Promise.all([
-                // dersService.getAll(),
+            const [usersData] = await Promise.all([
+                profileService.getAll(),
 
             ]);
 
 
-            //setUsers(usersData);
+            setUsers(usersData);
         } catch (err) {
             console.error('Error fetching data:', err);
             setError('Failed to fetch data. Please try again later.');
@@ -46,7 +48,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     return (
         <DataContext.Provider
             value={{
-                // users,
+                users,
 
                 loading,
                 error,

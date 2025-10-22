@@ -27,30 +27,16 @@ import { Button } from './ui/button';
 import { Skeleton } from './ui/skeleton';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { ThemeToggle } from './theme-toggle'; // Import the theme toggle
+import { useAuth } from '@/hooks/AuthProvider';
 
 export function Header() {
-    // --- BACKEND LOGIC COMMENTED OUT ---
-    // const { user, session, requireProfileCompletion, loading } = useAuth();
-
-    // --- Placeholder data for UI development ---
-    const user = {
-        id: '123-abc',
-        email: 'developer@example.com',
-        user_metadata: {
-            avatar_url: 'https://avatars.githubusercontent.com/u/123456789?v=4' // Placeholder avatar
-        }
-    };
-    const profile = {
-        username: 'dev-user',
-        full_name: 'Dev User',
-        role: 'developer'
-    };
-    const session = user; // Simulate a session
-    // --- End of placeholder data ---
+    const { profile, session, signOut } = useAuth();
+    console.log("profile", profile)
+    console.log("session", session)
 
     const router = useRouter();
     const pathname = usePathname();
-    const [unreadCount, setUnreadCount] = useState(3); // Static value for UI
+    const [unreadCount, setUnreadCount] = useState(3);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [isLoading, setIsLoading] = useState<boolean>(false);
 
@@ -94,11 +80,7 @@ export function Header() {
     const closeMobileMenu = () => setMobileMenuOpen(false);
     const isActive = (path: string) => pathname === path;
 
-    const signOut = async () => {
-        // await supabase.auth.signOut();
-        // window.location.href = '/';
-        console.log("Signing out...");
-    }
+
 
     const handleAddProject = async () => {
         // if (!user) {
@@ -184,7 +166,7 @@ export function Header() {
 
                     {/* User Actions */}
                     <div className="flex items-center space-x-2">
-                        {user ? (
+                        {session ? (
                             <>
                                 <Link
                                     href="/profile/notifications"
@@ -210,9 +192,9 @@ export function Header() {
                                             className="hidden md:flex items-center space-x-2 p-1 text-muted-foreground hover:text-primary rounded-full hover:bg-accent focus:outline-none"
                                             aria-label="Open user menu"
                                         >
-                                            {user?.user_metadata?.avatar_url ? (
+                                            {session?.user.user_metadata?.avatar_url ? (
                                                 <Image
-                                                    src={user.user_metadata.avatar_url}
+                                                    src={session.user.user_metadata.avatar_url}
                                                     alt="User Avatar"
                                                     width={32}
                                                     height={32}
@@ -229,9 +211,9 @@ export function Header() {
                                         align="end"
                                     >
                                         <div className="flex items-center space-x-3 px-2 py-3 border-b border-border mb-2">
-                                            {user?.user_metadata?.avatar_url && (
+                                            {session?.user.user_metadata?.avatar_url && (
                                                 <Image
-                                                    src={user.user_metadata.avatar_url}
+                                                    src={session.user.user_metadata.avatar_url}
                                                     alt="User Avatar"
                                                     width={40}
                                                     height={40}
@@ -240,10 +222,10 @@ export function Header() {
                                             )}
                                             <div>
                                                 <div className="text-card-foreground font-semibold text-base truncate">
-                                                    {profile?.full_name || profile?.username || "User"}
+                                                    {session?.user.user_metadata.full_name || session?.user.user_metadata.username || "User"}
                                                 </div>
                                                 <div className="text-xs text-muted-foreground truncate">
-                                                    {user?.email}
+                                                    {session?.user.email}
                                                 </div>
                                             </div>
                                         </div>
@@ -276,7 +258,7 @@ export function Header() {
                             <>
                                 <ThemeToggle />
                                 <Link href="/login" className="hidden md:block">
-                                    <Button size="sm">Log In</Button>
+                                    <Button size="sm" className="cursor-pointer">Log In</Button>
                                 </Link>
                             </>
                         )}
@@ -303,7 +285,7 @@ export function Header() {
                         <Link href="/developers" className={`block px-3 py-2 rounded-md text-base font-medium ${isActive('/developers') ? 'text-primary bg-accent' : 'text-foreground hover:bg-accent'}`} onClick={closeMobileMenu}>Developers</Link>
 
                         <div className="border-t border-border pt-4 mt-4 space-y-2">
-                            {user ? (
+                            {session ? (
                                 <>
                                     <Link href={`/${profile?.username}`} className="flex items-center gap-3 px-3 py-2 text-foreground" onClick={closeMobileMenu}><UserRound className="h-5 w-5" /> Profile</Link>
                                     <Link href={`/${profile?.username}/setting`} className="flex items-center gap-3 px-3 py-2 text-foreground" onClick={closeMobileMenu}><Settings className="h-5 w-5" /> Settings</Link>
@@ -311,7 +293,7 @@ export function Header() {
                                         <span>Switch Theme</span>
                                         <ThemeToggle />
                                     </div>
-                                    <div onClick={signOut} className="flex items-center gap-3 px-3 py-2 text-destructive cursor-pointer"><LogOut className="h-5 w-5" /> Log Out</div>
+                                    <div onClick={() => { signOut(); closeMobileMenu(); }} className="flex items-center gap-3 px-3 py-2 text-destructive cursor-pointer"><LogOut className="h-5 w-5" /> Log Out</div>
                                 </>
                             ) : (
                                 <>

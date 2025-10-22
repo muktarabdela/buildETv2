@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { DataProvider } from "@/context/dataContext";
 import { ProfileCompletionGuard } from "@/components/ProfileCompletionGuard";
 import { AuthProvider } from "@/hooks/AuthProvider";
+import { Header } from "@/components/Header";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -37,6 +38,7 @@ export default function RootLayout({
                     <ThemeProvider>
                         <ProfileCompletionGuard>
                             <DataProvider>
+                                <Header />
                                 {children}
                             </DataProvider>
                         </ProfileCompletionGuard>
